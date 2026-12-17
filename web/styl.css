@@ -30,6 +30,9 @@ h3{font-size:18px;margin-bottom:8px}
 .mut{color:var(--mut)}
 .hlava{background:var(--bg);border-bottom:1px solid var(--line);padding:26px 0 22px;margin-bottom:18px}
 body.vlozeni .hlava{display:none}
+body.vlozeni .metodika{display:none}
+.vlozeni-pata{display:none;color:var(--mut);font-size:14px;margin:0 0 12px}body.vlozeni .vlozeni-pata{display:block}
+body.vlozeni .ovladani{position:static}
 .ovladani{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin:0 0 18px;position:sticky;top:0;z-index:10;background:var(--page);padding:10px 0;border-bottom:1px solid var(--line)}
 .pole{display:flex;flex-direction:column;gap:4px;border:0;padding:0;margin:0}
 .pole select{font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--fg);border-radius:6px;background:var(--bg);color:var(--fg);min-width:min(320px,90vw)}

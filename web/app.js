@@ -318,6 +318,7 @@
     el("vyber-obdobi").addEventListener("change", (e) => { stav.obdobi = e.target.value; vyber(stav.kod); });
     const d = new Date(D.vytvoreno);
     el("aktualizace").textContent = `Data naposledy zpracována ${d.toLocaleDateString("cs-CZ")}. Roční údaje k 1. 1. ${D.rok_posledni}.`;
+    document.querySelectorAll("[data-aktualizace]").forEach((e) => (e.textContent = `Roční údaje k 1. 1. ${D.rok_posledni}, zpracováno ${d.toLocaleDateString("cs-CZ")}.`));
     vyber(h.get("mc") || KOD_BRNO);
     let casovac = null, posledniSirka = innerWidth;
     addEventListener("resize", () => {

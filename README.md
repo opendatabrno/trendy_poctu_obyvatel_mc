@@ -103,10 +103,11 @@ Pak otevři http://localhost:8794/. Výběr MČ a období se ukládá do adresy 
 
 ## Vložení do data.brno.cz
 
-Na Hub stránce iframe karta s adresou `https://opendatabrno.github.io/trendy_poctu_obyvatel_mc/?vlozeni=1`
-(parametr `vlozeni` skryje hlavičku, nadpis a úvod patří do textové karty Hubu nad iframem). Stránka posílá
-rodičovskému oknu výšku zprávou `postMessage({type: "trendy-mc-vyska", vyska})`. Hub iframe karta ale má pevnou
-výšku: nastav ji podle zobrazení na počítači, dnes zhruba 3 400 px (změřeno při šířce 1 280 px).
+Na Hub stránce iframe karta s adresou `https://opendatabrno.github.io/trendy_poctu_obyvatel_mc/?vlozeni=1`.
+Parametr `vlozeni` skryje hlavičku a metodiku a místo nich ukáže krátkou patičku se zdroji. Nadpis, úvod a metodika
+patří do textových karet Hubu, kde je vidí i vyhledávače. Hub iframe karta má pevnou výšku: obsah je na počítači
+vysoký asi 2 800 px a na mobilu 3 400 px, proto výška 2900 a zapnutý posuvník. Stránka navíc posílá rodičovskému oknu
+výšku zprávou `postMessage({type: "trendy-mc-vyska", vyska})` pro případné jiné vložení.
 
 ## Licence
 
