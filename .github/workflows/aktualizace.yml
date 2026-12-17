@@ -1,0 +1,119 @@
+# Stáhne zdroje (MV přes opendatabrno/obyvatele, hranice z data.brno.cz, sčítání ČSÚ), přepočítá výstupy,
+# zkontroluje je a změny pošle jako pull request. Když stahování nebo zpracování selže, založí issue.
+name: Aktualizace dat
+
+on:
+  schedule:
+    - cron: "23 6 * 1-5 1"    # leden–květen každé pondělí (MV vydává v lednu, ČSÚ stav k 1. 1. v květnu)
+    - cron: "23 6 1 6-12 *"   # zbytek roku 1. den v měsíci (opravy, změny hranic)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: aktualizace-dat
+  cancel-in-progress: false
+
+jobs:
+  aktualizace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # uzavřené zdroje (sčítání) se nestahují pokaždé
+      - name: Obnovení stažených souborů
+        uses: actions/cache/restore@v4
+        with:
+          path: data/stazene
+          key: stazene-${{ github.run_id }}
+          restore-keys: stazene-
+
+      - name: Stažení zdrojů
+        run: python scripts/stahni.py
+
+      - name: Uložení stažených souborů
+        uses: actions/cache/save@v4
+        with:
+          path: data/stazene
+          key: stazene-${{ github.run_id }}
+
+      - name: Zpracování
+        run: python scripts/zpracuj.py
+
+      - name: Kontrola
+        id: kontrola
+        continue-on-error: true
+        run: python scripts/kontrola.py
+
+      - name: Text pull requestu
+        id: pr
+        run: |
+          rok=$(python -c "import json;print(json.load(open('web/data/data.json',encoding='utf-8'))['rok_posledni'])")
+          {
+            echo "Automatická aktualizace dat (roční údaje k 1. 1. ${rok})."
+            echo
+            cat vystup/kontrola.md
+            echo
+            echo "Běh: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "Před sloučením projdi kontroly a změny v CSV. Po sloučení se web nasadí sám."
+          } > "$RUNNER_TEMP/pr.md"
+          if [ "${{ steps.kontrola.outcome }}" = "failure" ]; then predpona="⚠️ Kontrola nesedí – "; else predpona=""; fi
+          echo "titulek=${predpona}Aktualizace dat (k 1. 1. ${rok})" >> "$GITHUB_OUTPUT"
+
+      - name: Pull request se změnami
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: aktualizace-dat
+          delete-branch: true
+          commit-message: "Aktualizace dat"
+          title: ${{ steps.pr.outputs.titulek }}
+          body-path: ${{ runner.temp }}/pr.md
+          labels: aktualizace-dat
+          add-paths: |
+            vystup/**
+            web/data/**
+
+      - name: Zavření issue po úspěšném běhu
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const behu = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const otevrene = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'vypadek-aktualizace' });
+            for (const i of otevrene.data) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: `Aktualizace zase prošla, zavírám. Běh: ${behu}` });
+              await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed' });
+            }
+
+      - name: Issue – stahování nebo zpracování selhalo
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let stav = '';
+            try { stav = fs.readFileSync('data/stazene/stav.json', 'utf8'); } catch (e) { stav = '(stav.json chybí)'; }
+            const behu = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const telo = [
+              'Automatická aktualizace selhala: nejspíš je nedostupný zdroj nebo změnil strukturu.',
+              'Data na webu zůstávají v posledním stavu.',
+              '',
+              `Běh: ${behu}`,
+              '',
+              '```json', stav.slice(0, 60000), '```',
+            ].join('\n');
+            const stitek = 'vypadek-aktualizace';
+            const otevrene = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: stitek });
+            if (otevrene.data.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: otevrene.data[0].number, body: telo });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: 'Aktualizace dat selhala', body: telo, labels: [stitek] });
+            }

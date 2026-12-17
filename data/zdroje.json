@@ -1,0 +1,59 @@
+{
+  "_popis": "Zdroje dat. U uzavřených zdrojů (sčítání) je uložen očekávaný SHA-256; když ho zdroj změní, kontrola na to upozorní. U průběžných zdrojů (MV, hranice) se hash nehlídá.",
+  "zdroje": [
+    {
+      "id": "mv_mc",
+      "nazev": "Počet obyvatel městských částí (MV ČR, zpracování opendatabrno/obyvatele)",
+      "url": "https://raw.githubusercontent.com/opendatabrno/obyvatele/main/vystup/obyvatele_mestske_casti.csv",
+      "soubor": "obyvatele_mestske_casti.csv",
+      "licence": "data MV volně, repozitář MIT",
+      "prubezny": true
+    },
+    {
+      "id": "mv_obce",
+      "nazev": "Počet obyvatel obcí (MV ČR, zpracování opendatabrno/obyvatele) – kontrola součtu Brna",
+      "url": "https://raw.githubusercontent.com/opendatabrno/obyvatele/main/vystup/obyvatele_obce.csv",
+      "soubor": "obyvatele_obce.csv",
+      "licence": "data MV volně, repozitář MIT",
+      "prubezny": true
+    },
+    {
+      "id": "hranice_mc",
+      "nazev": "Hranice městských částí (data.brno.cz, OpenDataBrno, z RÚIAN)",
+      "url": "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/hranice_mc/FeatureServer/0/query?where=1%3D1&outFields=kod,nazev&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0001&f=geojson",
+      "soubor": "hranice_mc.geojson",
+      "licence": "CC BY 4.0 (data.brno.cz), podklad RÚIAN © ČÚZK",
+      "prubezny": true
+    },
+    {
+      "id": "sldb2021",
+      "nazev": "SLDB 2021 – obyvatelstvo podle pohlaví (ČSÚ, otevřená data)",
+      "url": "https://csu.gov.cz/docs/107508/79c509a0-261c-b4dd-d58d-c05955a24a2c/sldb2021_pohlavi.csv?version=1.0",
+      "stranka": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "soubor": "sldb2021_pohlavi.csv",
+      "licence": "ČSÚ, volně s uvedením zdroje",
+      "prubezny": false,
+      "sha256": "70b45e697df8795c47b0c91379cf72a3dc87f5011c6b948e274412edab09035d"
+    },
+    {
+      "id": "sldb2011",
+      "nazev": "SLDB 2011 – základní výsledky (ČSÚ, otevřená data)",
+      "url": "https://csu.gov.cz/docs/107516/2d896f61-87f1-5b08-ae61-846fa85ec0cf/sldb_zv.csv",
+      "stranka": "https://csu.gov.cz/csu/czso/otevrena_data_pro_vysledky_scitani_lidu_domu_a_bytu_2011_sldb_2011",
+      "soubor": "sldb2011_zv.csv",
+      "licence": "ČSÚ, volně s uvedením zdroje",
+      "prubezny": false,
+      "sha256": "fc22bdd8943cc56946b6872ebf2de231f5bfcf9a4dbc632a5b4a16b8208ccd73"
+    },
+    {
+      "id": "sldb_historie",
+      "nazev": "Počet obyvatel podle městských částí města Brna 1961–2021 (ČSÚ, Krajská správa v Brně, PDF)",
+      "url": "https://csu.gov.cz/docs/107540/cd65496a-95f1-7d33-af32-6a236e98874f/1g_mestske_casti.pdf",
+      "soubor": "1g_mestske_casti.pdf",
+      "licence": "ČSÚ, volně s uvedením zdroje",
+      "prubezny": false,
+      "sha256": "a0ee53934ecc5ff24ddf444eb3ccd3107044b09de6db7d3decba8dd1d54d50fc",
+      "poznamka": "PDF se strojově nečte spolehlivě; hodnoty jsou jednou přepsané v data/staticke/sldb_mc_1961_2021_csu_jmk.csv a ověřené součty. Stahuje se jen kvůli hlídání změn."
+    }
+  ]
+}
